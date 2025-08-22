@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Linked List Visualizer</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(to bottom, #0b0b2b, #1b2735 70%, #090a0f);
+    overflow: hidden;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+
+  /* Stars background */
+  .stars {
+    width: 1px; height: 1px; position: absolute; background: white;
+    box-shadow: 2vw 5vh 2px white, 10vw 8vh 2px white, 15vw 15vh 1px white,
+      22vw 22vh 1px white, 28vw 12vh 2px white, 32vw 32vh 1px white,
+      38vw 18vh 2px white, 42vw 35vh 1px white, 48vw 25vh 2px white,
+      53vw 42vh 1px white, 58vw 15vh 2px white, 63vw 38vh 1px white,
+      68vw 28vh 2px white, 73vw 45vh 1px white, 78vw 32vh 2px white,
+      83vw 48vh 1px white, 88vw 20vh 2px white, 93vw 52vh 1px white,
+      98vw 35vh 1px white, 5vw 60vh 1px white, 12vw 65vh 2px white,
+      18vw 72vh 1px white, 25vw 78vh 2px white, 30vw 85vh 1px white,
+      35vw 68vh 2px white, 40vw 82vh 1px white, 45vw 92vh 1px white,
+      50vw 75vh 1px white, 55vw 88vh 2px white, 60vw 95vh 1px white,
+      65vw 72vh 2px white, 70vw 85vh 1px white, 75vw 78vh 2px white,
+      80vw 92vh 1px white, 85vw 82vh 1px white, 90vw 88vh 1px white,
+      95vw 75vh 2px white;
+    animation: twinkle 8s infinite linear;
+    z-index: 0;
+  }
+  .stars::after {
+    content: ""; position: absolute; width: 1px; height: 1px; background: white;
+    box-shadow: 8vw 12vh 2px white, 16vw 18vh 1px white, 24vw 25vh 2px white,
+      33vw 15vh 1px white, 41vw 28vh 2px white, 49vw 35vh 1px white,
+      57vw 22vh 2px white, 65vw 42vh 1px white, 73vw 28vh 2px white,
+      81vw 48vh 1px white, 89vw 32vh 2px white, 97vw 45vh 1px white,
+      3vw 68vh 2px white, 11vw 75vh 1px white, 19vw 82vh 2px white,
+      27vw 88vh 1px white, 35vw 72vh 2px white, 43vw 85vh 1px white,
+      51vw 92vh 2px white, 59vw 78vh 1px white;
+    animation: twinkle 6s infinite linear reverse;
+  }
+  .shooting-star {
+    position: absolute; width: 100px; height: 2px;
+    background: linear-gradient(90deg, white, transparent);
+    animation: shoot 3s infinite ease-in; z-index: 0;
+  }
+  .shooting-star:nth-child(2){ top:20%; left:-100px; animation-delay:0s;}
+  .shooting-star:nth-child(3){ top:35%; left:-100px; animation-delay:1s;}
+  .shooting-star:nth-child(4){ top:50%; left:-100px; animation-delay:2s;}
+  .shooting-star:nth-child(5){ top:65%; left:-100px; animation-delay:3s;}
+  .shooting-star:nth-child(6){ top:80%; left:-100px; animation-delay:4s;}
+
+  @keyframes twinkle { 0%,100%{opacity:.8} 50%{opacity:.4} }
+  @keyframes shoot {
+    0% { transform: translateX(0) translateY(0) rotate(25deg); opacity: 1; }
+    100% { transform: translateX(120vw) translateY(50vh) rotate(25deg); opacity: 0; }
+  }
+
+  /* Panel */
+  .list-container {
+    position: relative; z-index:1;
+    /* background: rgba(30, 30, 30, 0.85); */
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    max-width: 960px; width: 100%; text-align: center;
+  }
+
+  h1 { color: #00bcd4; margin-bottom: 16px; }
+
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 10px;
+  }
+
+  select, input, button {
+    border-radius: 8px; border: 1px solid #333; font-size: 16px;
+    background-color: #1e1e1e; color: #fff; outline: none;
+  }
+  select, input { padding: 10px; }
+  input:focus, select:focus { border-color: #00bcd4; }
+
+  button {
+    padding: 10px 14px; border: none; background-color: #00bcd4; color: #121212;
+    font-weight: 700; cursor: pointer; transition: background-color .25s, transform .05s;
+  }
+  button:hover { background-color: #0097a7; }
+  button:active { transform: scale(.98); }
+
+  .list-box {
+    margin-top: 18px; display: flex; align-items: center; gap: 14px;
+    overflow-x: auto; padding: 14px;
+    border: 2px solid #00bcd4; border-radius: 10px; min-height: 110px;
+    background: rgba(255,255,255,0.03);
+  }
+
+  .node {
+    position: relative;
+    min-width: 64px; padding: 10px 12px;
+    background: #00bcd4; color:#121212; font-weight: 800; text-align: center;
+    border-radius: 8px; border: 2px solid #c8f6ff;
+  }
+
+  .arrow {
+    font-size: 22px; color: #00bcd4; user-select: none;
+  }
+
+  /* Front/Rear badges */
+  .badge {
+    position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+    background: #263238; color: #c8f6ff; border: 1px solid #00bcd4;
+    font-size: 12px; padding: 2px 6px; border-radius: 6px; white-space: nowrap;
+  }
+
+  .info {
+    display: flex; justify-content: center; gap: 18px; margin-top: 10px; color: #cfd8dc;
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="stars"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+
+<!-- Panel -->
+<div class="list-container">
+  <h1>Linked List Visualizer</h1>
+
+  <div class="controls">
+    <select id="listType">
+      <option value="singly">Singly Linked List</option>
+      <option value="doubly">Doubly Linked List</option>
+    </select>
+
+    <input type="text" id="valueInput" placeholder="Enter value"/>
+
+    <button onclick="addFront()">Add Front</button>
+    <button onclick="addRear()">Add Rear</button>
+    <button onclick="delFront()">Delete Front</button>
+    <button onclick="delRear()">Delete Rear</button>
+  </div>
+
+  <div id="listBox" class="list-box"></div>
+
+  <div class="info">
+    <span id="sizeLabel">Size: 0</span>
+    <span id="typeLabel">Type: Singly</span>
+  </div>
+</div>
+
+<script>
+  // Simple array-backed list for visualization purposes
+  let list = [];
+
+  const listBox   = document.getElementById('listBox');
+  const sizeLabel = document.getElementById('sizeLabel');
+  const typeLabel = document.getElementById('typeLabel');
+  const listType  = document.getElementById('listType');
+  const valueInput= document.getElementById('valueInput');
+
+  listType.addEventListener('change', () => {
+    typeLabel.textContent = 'Type: ' + (listType.value === 'singly' ? 'Singly' : 'Doubly');
+    render();
+  });
+
+  function addFront() {
+    const v = valueInput.value.trim();
+    if (!v) return;
+    list.unshift(v);
+    valueInput.value = '';
+    render();
+  }
+
+  function addRear() {
+    const v = valueInput.value.trim();
+    if (!v) return;
+    list.push(v);
+    valueInput.value = '';
+    render();
+  }
+
+  function delFront() {
+    if (list.length === 0) return;
+    list.shift();
+    render();
+  }
+
+  function delRear() {
+    if (list.length === 0) return;
+    list.pop();
+    render();
+  }
+
+  function render() {
+    listBox.innerHTML = '';
+
+    // Build nodes and arrows
+    for (let i = 0; i < list.length; i++) {
+      const nodeEl = document.createElement('div');
+      nodeEl.className = 'node';
+      nodeEl.textContent = list[i];
+
+      // Add badges for first/last
+      if (i === 0) {
+        const frontBadge = document.createElement('div');
+        frontBadge.className = 'badge';
+        frontBadge.textContent = 'Front (Head)';
+        nodeEl.appendChild(frontBadge);
+      }
+      if (i === list.length - 1) {
+        const rearBadge = document.createElement('div');
+        rearBadge.className = 'badge';
+        rearBadge.textContent = 'Rear (Tail)';
+        nodeEl.appendChild(rearBadge);
+      }
+
+      listBox.appendChild(nodeEl);
+
+      // Add arrows between nodes
+      if (i < list.length - 1) {
+        const arrow = document.createElement('div');
+        arrow.className = 'arrow';
+        arrow.textContent = listType.value === 'singly' ? '→' : '↔';
+        listBox.appendChild(arrow);
+      }
+    }
+
+    sizeLabel.textContent = 'Size: ' + list.length;
+  }
+
+  // Initial render
+  render();
+
+fetch("http://localhost:3000/saveLast", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ type: "Linked List" })
+});
+
+</script>
+
+</body>
+</html>

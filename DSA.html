@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA Visualizers</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        min-height: 100vh;
+        background: linear-gradient(to bottom, #0b0b2b, #1b2735 70%, #090a0f);
+        overflow-x: hidden;
+        color: #fff;
+    }
+
+    /* STAR BACKGROUND */
+    .stars {
+        width: 1px;
+        height: 1px;
+        position: absolute;
+        background: white;
+        box-shadow: 2vw 5vh 2px white, 10vw 8vh 2px white, 15vw 15vh 1px white,
+            22vw 22vh 1px white, 28vw 12vh 2px white, 32vw 32vh 1px white,
+            38vw 18vh 2px white, 42vw 35vh 1px white, 48vw 25vh 2px white,
+            53vw 42vh 1px white, 58vw 15vh 2px white, 63vw 38vh 1px white,
+            68vw 28vh 2px white, 73vw 45vh 1px white, 78vw 32vh 2px white,
+            83vw 48vh 1px white, 88vw 20vh 2px white, 93vw 52vh 1px white,
+            98vw 35vh 2px white, 5vw  60vh 1px white, 12vw 65vh 2px white,
+            18vw 72vh 1px white, 25vw 78vh 2px white, 30vw 85vh 1px white,
+            35vw 68vh 2px white, 40vw 82vh 1px white, 45vw 92vh 2px white,
+            50vw 75vh 1px white, 55vw 88vh 2px white, 60vw 95vh 1px white,
+            65vw 72vh 2px white, 70vw 85vh 1px white, 75vw 78vh 2px white,
+            80vw 92vh 1px white, 85vw 82vh 1px white, 90vw 88vh 1px white,
+            95vw 75vh 2px white;
+        animation: twinkle 8s infinite linear;
+        z-index: 0;
+    }
+
+    .stars::after {
+        content: "";
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        background: white;
+        box-shadow: 8vw 12vh 2px white, 16vw 18vh 1px white, 24vw 25vh 2px white,
+            33vw 15vh 1px white, 41vw 28vh 2px white, 49vw 35vh 1px white,
+            57vw 22vh 2px white, 65vw 42vh 1px white, 73vw 28vh 2px white,
+            81vw 48vh 1px white, 89vw 32vh 2px white, 97vw 45vh 1px white,
+            3vw  68vh 2px white, 11vw 75vh 1px white, 19vw 82vh 2px white,
+            27vw 88vh 1px white, 35vw 72vh 2px white, 43vw 85vh 1px white,
+            51vw 92vh 2px white, 59vw 78vh 1px white;
+        animation: twinkle 6s infinite linear reverse;
+    }
+
+    .shooting-star {
+        position: absolute;
+        width: 100px;
+        height: 2px;
+        background: linear-gradient(90deg, white, transparent);
+        animation: shoot 3s infinite ease-in;
+        z-index: 0;
+    }
+
+    .shooting-star:nth-child(2) { top: 20%; left: -100px; animation-delay: 0s; }
+    .shooting-star:nth-child(3) { top: 35%; left: -100px; animation-delay: 1s; }
+    .shooting-star:nth-child(4) { top: 50%; left: -100px; animation-delay: 2s; }
+    .shooting-star:nth-child(5) { top: 65%; left: -100px; animation-delay: 3s; }
+    .shooting-star:nth-child(6) { top: 80%; left: -100px; animation-delay: 4s; }
+
+    @keyframes twinkle {
+        0%, 100% { opacity: 0.8; }
+        50% { opacity: 0.4; }
+    }
+
+    @keyframes shoot {
+        0% { transform: translateX(0) translateY(0) rotate(25deg); opacity: 1; }
+        100% { transform: translateX(120vw) translateY(50vh) rotate(25deg); opacity: 0; }
+    }
+
+    /* CONTENT STYLING */
+    header {
+        text-align: center;
+        padding: 30px 20px;
+        position: relative;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+
+    header h1 {
+        margin: 0;
+        font-size: 2rem;
+        color: #00bcd4;
+    }
+
+    .container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); 
+    gap: 20px;
+    padding: 40px;
+    max-width: 1000px;
+    margin: auto;
+    position: relative;
+    z-index: 1;
+}
+
+    .card {
+        border-radius: 10px;
+        padding: 20px;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        transition: transform 0.2s, background-color 0.3s;
+        cursor: pointer;
+    }
+
+    .card:hover {
+        background-color: rgba(38,50,56,0.9);
+        transform: translateY(-5px);
+    }
+
+    .card h2 {
+        font-size: 1.2rem;
+        margin-bottom: 10px;
+        color: #ffffff;
+    }
+
+    .card a {
+        text-decoration: none;
+        color: #00bcd4;
+        font-weight: bold;
+        display: inline-block;
+        margin-top: 10px;
+        padding: 8px 12px;
+        border: 1px solid #00bcd4;
+        border-radius: 6px;
+        transition: background-color 0.3s, color 0.3s;
+    }
+
+    .card a:hover {
+        background-color: #00bcd4;
+        color: #121212;
+    }
+
+.sidebar {
+  position: fixed;
+  left: -260px; /* hide offscreen */
+  top: 0;
+  width: 240px; height: 100vh;
+  color: #fff; padding: 20px;
+  box-shadow: 2px 0 10px rgba(0,0,0,0.4);
+  overflow-y: auto;
+  transition: left 0.3s ease;
+  z-index: 1000;
+}
+.sidebar.open {
+  left: 0; /* slide in */
+}
+.sidebar h3 { color: #00bcd4; }
+.sidebar ul { list-style: none; margin: 10px 0; padding-left: 0; }
+.sidebar ul li { margin: 8px 0; font-size: 14px; }
+.sidebar ul li a {
+  color: #fff; text-decoration: none;
+  transition: color .2s;
+}
+.sidebar ul li a:hover { color: #00bcd4; }
+
+/* Toggle Button */
+#toggleBtn {
+  position: fixed;
+  top: 20px; right: 20px;
+  background: #00bcd4;
+  border: none; color: white;
+  font-size: 18px;
+  padding: 10px 15px;
+  border-radius: 5px;
+  cursor: pointer;
+  z-index: 1100;
+}
+#toggleBtn:hover { background: #0097a7; }
+
+/* Close Button inside sidebar */
+#closeBtn {
+  background: transparent;
+  border: none; color: white;
+  font-size: 20px;
+  cursor: pointer;
+  position: absolute; top: 10px; right: 10px;
+}
+body { background: #0b0b2b; color: #fff; }
+</style>
+
+</head>
+<body>
+
+<div class="stars"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+<div class="shooting-star"></div>
+
+<header>
+    <h1>Data Structure Visualizers</h1>
+</header>
+
+<div class="container">
+    <div class="card">
+        <h2>Stack</h2>
+        <a href="stack.html">Open</a>
+    </div>
+    <div class="card">
+        <h2>Queue</h2>
+        <a href="queue.html">Open</a>
+    </div>
+    <div class="card">
+        <h2>Linked List</h2>
+        <a href="link.html">Open</a>
+    </div>
+    <div class="card">
+        <h2>Binary Search Tree</h2>
+        <a href="tree.html">Open</a>
+    </div>
+     <div class="card">
+        <h2>Searching</h2>
+        <a href="search.html">Open</a>
+    </div>
+    <div class="card">
+        <h2>Sorting</h2>
+        <a href="sort.html">Open</a>
+    </div>
+</div>
+
+<!-- Sidebar Toggle Button -->
+<button id="toggleBtn">☰ Menu</button>
+
+<!-- Sidebar -->
+<div id="sidebar" class="sidebar">
+  <button id="closeBtn">✖</button>
+  
+  <h3>Previously Visited</h3>
+  <p id="lastVisited">Loading...</p>
+
+  <h3 style="margin-top:20px;">History</h3>
+  <ul id="historyList"></ul>
+
+  <hr>
+  <h3>Data Structures</h3>
+  <ul>
+    <li><a href="stack.html">Stack</a></li>
+    <li><a href="queue.html">Queue</a></li>
+    <li><a href="link.html">Linked List</a></li>
+    <li><a href="tree.html">Tree</a></li>
+    <li><a href="search.html">Search</a></li>
+  </ul>
+</div>
+
+<script>
+// Sidebar open/close
+const sidebar = document.getElementById("sidebar");
+const toggleBtn = document.getElementById("toggleBtn");
+const closeBtn = document.getElementById("closeBtn");
+
+toggleBtn.onclick = () => sidebar.classList.add("open");
+closeBtn.onclick = () => sidebar.classList.remove("open");
+
+// Fetch last visited
+fetch("http://localhost:3000/getLast")
+  .then(res => res.json())
+  .then(data => {
+    document.getElementById("lastVisited").textContent = 
+      data.type ? data.type : "None yet";
+  });
+
+// Fetch history
+fetch("http://localhost:3000/getHistory")
+  .then(res => res.json())
+  .then(history => {
+    const list = document.getElementById("historyList");
+    if (history.length === 0) {
+      list.innerHTML = "<li>No history yet</li>";
+      return;
+    }
+    history.forEach(entry => {
+      const li = document.createElement("li");
+      li.textContent = `${entry.type} — ${new Date(entry.visited_at).toLocaleString()}`;
+      list.appendChild(li);
+    });
+  });
+</script>
+</body>
+</html>

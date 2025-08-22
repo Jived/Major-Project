@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sorting Visualizer</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(to bottom, #0b0b2b, #1b2735 70%, #090a0f);
+      overflow: hidden;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      position: relative;
+    }
+
+    /* Stars */
+    .stars {
+      width: 1px; height: 1px; position: absolute; background: white;
+      box-shadow: 2vw 5vh 2px white, 10vw 8vh 2px white, 20vw 12vh 2px white,
+        30vw 18vh 1px white, 40vw 25vh 2px white, 50vw 32vh 1px white,
+        60vw 38vh 2px white, 70vw 45vh 1px white, 80vw 55vh 2px white,
+        90vw 65vh 1px white, 95vw 75vh 2px white;
+      animation: twinkle 8s infinite linear;
+      z-index: 0;
+    }
+    .stars::after {
+      content: ""; position: absolute; width: 1px; height: 1px; background: white;
+      box-shadow: 5vw 15vh 2px white, 15vw 25vh 1px white, 25vw 35vh 2px white,
+        35vw 45vh 1px white, 45vw 55vh 2px white, 55vw 65vh 2px white,
+        65vw 75vh 1px white, 75vw 85vh 2px white, 85vw 95vh 1px white;
+      animation: twinkle 6s infinite linear reverse;
+    }
+    @keyframes twinkle { 0%,100%{opacity:.8} 50%{opacity:.4} }
+
+    /* Shooting stars */
+    .shooting-star {
+      position: absolute;
+      width: 100px;
+      height: 2px;
+      background: linear-gradient(90deg, white, transparent);
+      animation: shoot 3s infinite ease-in;
+      z-index: 0;
+    }
+    .shooting-star:nth-child(2) { top: 20%; left: -100px; animation-delay: 0s; }
+    .shooting-star:nth-child(3) { top: 40%; left: -100px; animation-delay: 1s; }
+    .shooting-star:nth-child(4) { top: 60%; left: -100px; animation-delay: 2s; }
+    @keyframes shoot {
+      0% { transform: translateX(0) translateY(0) rotate(25deg); opacity: 1; }
+      100% { transform: translateX(120vw) translateY(50vh) rotate(25deg); opacity: 0; }
+    }
+
+    /* UI */
+    h1 { color: #00bcd4; margin: 20px 0; z-index: 1; }
+
+    .controls {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+      margin-bottom: 20px; z-index: 1;
+    }
+
+    input {
+      padding: 10px; border-radius: 6px; border: 1px solid #333;
+      background: #1e1e1e; color: #fff;
+    }
+    input:focus { border-color: #00bcd4; outline: none; }
+
+    button {
+      padding: 10px 14px; border: none; border-radius: 6px;
+      background-color: #00bcd4; color: #121212; font-weight: bold;
+      cursor: pointer; transition: background-color .25s, transform .05s;
+    }
+    button:hover { background-color: #0097a7; }
+    button:active { transform: scale(.97); }
+
+    .bars {
+      display: flex; align-items: flex-end; gap: 4px;
+      border: 2px solid #00bcd4; border-radius: 10px;
+      padding: 20px; background: rgba(255,255,255,0.05);
+      width: 80%; height: 300px; margin-top: 20px;
+      z-index: 1;
+    }
+
+    .bar {
+      flex: 1;
+      background: #00bcd4;
+      border-radius: 3px 3px 0 0;
+      transition: height 0.3s, background 0.3s;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      position: relative;
+    }
+
+    .bar span {
+      position: absolute;
+      top: -20px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #fff;
+    }
+
+    .bar.active { background: yellow; }
+    .bar.sorted { background: #4caf50; }
+  </style>
+</head>
+<body>
+  <!-- Background -->
+  <div class="stars"></div>
+  <div class="shooting-star"></div>
+  <div class="shooting-star"></div>
+  <div class="shooting-star"></div>
+
+  <!-- Content -->
+  <h1>Sorting Visualizer</h1>
+
+  <div class="controls">
+    <input type="text" id="arrayInput" placeholder="Enter numbers (comma separated)">
+    <button onclick="setArray()">Set Array</button>
+    <button onclick="bubbleSort()">Bubble Sort</button>
+    <button onclick="selectionSort()">Selection Sort</button>
+    <button onclick="insertionSort()">Insertion Sort</button>
+    <button onclick="clearArray()">Clear</button>
+  </div>
+
+  <div class="bars" id="bars"></div>
+
+  <script>
+    let array = [];
+    let bars = [];
+
+    function renderArray() {
+      const container = document.getElementById('bars');
+      container.innerHTML = '';
+      bars = [];
+      const maxVal = Math.max(...array, 1);
+      array.forEach(num => {
+        const div = document.createElement('div');
+        div.className = 'bar';
+        div.style.height = (num / maxVal * 100) + '%';
+
+        const label = document.createElement('span');
+        label.textContent = num;
+        div.appendChild(label);
+
+        container.appendChild(div);
+        bars.push(div);
+      });
+    }
+
+    function setArray() {
+      const input = document.getElementById('arrayInput').value.trim();
+      if (!input) return;
+      array = input.split(',').map(x => parseInt(x.trim())).filter(x => !isNaN(x));
+      renderArray();
+    }
+
+    function clearArray() {
+      array = [];
+      document.getElementById('bars').innerHTML = '';
+    }
+
+    function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+    async function bubbleSort() {
+      for (let i = 0; i < array.length; i++) {
+        for (let j = 0; j < array.length - i - 1; j++) {
+          bars[j].classList.add('active');
+          bars[j+1].classList.add('active');
+          await sleep(300);
+          if (array[j] > array[j+1]) {
+            [array[j], array[j+1]] = [array[j+1], array[j]];
+            renderArray();
+          }
+          bars[j].classList.remove('active');
+          bars[j+1].classList.remove('active');
+        }
+        bars[array.length - i - 1].classList.add('sorted');
+      }
+    }
+
+    async function selectionSort() {
+      for (let i = 0; i < array.length; i++) {
+        let minIdx = i;
+        for (let j = i+1; j < array.length; j++) {
+          bars[j].classList.add('active');
+          await sleep(300);
+          if (array[j] < array[minIdx]) minIdx = j;
+          bars[j].classList.remove('active');
+        }
+        [array[i], array[minIdx]] = [array[minIdx], array[i]];
+        renderArray();
+        bars[i].classList.add('sorted');
+      }
+    }
+
+    async function insertionSort() {
+      for (let i = 1; i < array.length; i++) {
+        let key = array[i];
+        let j = i - 1;
+        while (j >= 0 && array[j] > key) {
+          bars[j].classList.add('active');
+          await sleep(300);
+          array[j + 1] = array[j];
+          j--;
+          renderArray();
+        }
+        array[j + 1] = key;
+        renderArray();
+        bars[i].classList.add('sorted');
+      }
+      bars.forEach(b => b.classList.add('sorted'));
+    }
+    fetch("http://localhost:3000/saveLast", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ type: "sort" }) // change for each file
+});
+  </script>
+</body>
+</html>
