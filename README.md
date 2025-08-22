@@ -48,6 +48,9 @@ Select a data structure/algorithm to start exploring 🚀
 
 🖼️ Screenshots
 
+<img width="1366" height="587" alt="image" src="https://github.com/user-attachments/assets/08496a0c-93de-450b-9022-fb389b433cb4" />
+<br>
+
 (Add screenshots/gifs of each visualizer here for better showcase)
 
 🛠️ Built With
